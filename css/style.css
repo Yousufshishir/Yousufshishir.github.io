@@ -500,3 +500,12 @@ button{font:inherit;color:inherit;cursor:pointer}
   .orb-cap{left:50%;right:auto;translate:-50% 0;bottom:2px}
 }
 @media (max-width:560px){.orb-cap{font-size:9px}}
+
+/* ===== v5: no sideways scroll on phones, hide cover label ===== */
+html,body{overflow-x:clip;max-width:100%}
+.hero{overflow-x:clip}
+@media (max-width:980px){
+  .hero-copy>.kick{display:none}
+  .dial{width:100%}
+}
+@media (max-width:980px){.stage{height:min(66svh,520px);min-height:400px}.portrait{height:94%}}
