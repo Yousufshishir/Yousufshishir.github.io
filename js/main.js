@@ -193,3 +193,52 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
     b.addEventListener('pointerleave', () => { b.style.removeProperty('--mx'); b.style.removeProperty('--my'); });
   });
 }
+
+// ---------- profile: split headline, decode values, card tilt ----------
+{
+  const head = $('.pf-head');
+  if (head && !reduce) {
+    let n = 0;
+    const wrap = (txt) => txt.split(/(\s+)/).map((p) => (/^\s+$/.test(p) || !p) ? p : `<span class="w"><i style="--i:${n++}">${p}</i></span>`).join('');
+    head.setAttribute('aria-label', head.textContent);
+    [...head.childNodes].forEach((nd) => {
+      if (nd.nodeType === 3) { const s = document.createElement('span'); s.innerHTML = wrap(nd.textContent); s.setAttribute('aria-hidden', 'true'); nd.replaceWith(...s.childNodes); }
+      else if (nd.nodeType === 1) { nd.setAttribute('aria-hidden', 'true'); nd.innerHTML = wrap(nd.textContent); }
+    });
+    head.classList.add('split');
+  }
+  const glyphs = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789';
+  const decode = (el, delay) => {
+    const txt = el.textContent; if (reduce || !txt.trim() || el.children.length) return;
+    el.style.minHeight = el.offsetHeight + 'px';
+    setTimeout(() => {
+      const t0 = performance.now(), dur = 700;
+      (function s(now) {
+        const p = Math.min(1, (now - t0) / dur); let out = '';
+        for (let i = 0; i < txt.length; i++) out += txt[i] === ' ' || txt[i] === '·' || i < txt.length * p ? txt[i] : glyphs[(Math.random() * glyphs.length) | 0];
+        el.textContent = out; if (p < 1) requestAnimationFrame(s); else el.textContent = txt;
+      })(t0);
+    }, delay);
+  };
+  const card = $('.pf-card');
+  if (card) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return; io.disconnect();
+      card.style.setProperty('--ch', card.offsetHeight - 80 + 'px'); card.classList.add('sweep');
+      $$('.tb dd', card).forEach((dd, i) => decode(dd, 420 + i * 90));
+    }), { threshold: 0.3 });
+    io.observe(card);
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        card.classList.add('tilting');
+        card.style.transform = `perspective(1000px) rotateX(${(0.5 - py) * 5}deg) rotateY(${(px - 0.5) * 6}deg)`;
+        card.style.setProperty('--gx', px * 100 + '%'); card.style.setProperty('--gy', py * 100 + '%');
+      });
+      card.addEventListener('pointerleave', () => { card.classList.remove('tilting'); card.style.transform = ''; });
+    }
+  }
+  // elements that need an 'in' class beyond .rv (observer in main already adds 'in' to .rv)
+  const ioIn = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); ioIn.unobserve(e.target); } }), { threshold: 0.25 });
+  $$('.pf-stack, .pf-dim').forEach((el) => ioIn.observe(el));
+}
