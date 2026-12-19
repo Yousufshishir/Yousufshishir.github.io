@@ -167,18 +167,23 @@ export function initBoard({ wrap, canvas, pinsEl, tipEl, legendEl, btnExplode, b
     reg('buzz', g); }
 
   // 08 LEDs
-  const ledGlow = {}; let ledRedMat, ledGreenMat;
+  const OFF_G = new THREE.Color(0x1d4a31), ON_G = new THREE.Color(0x2fd46f), OFF_R = new THREE.Color(0x5a1f1d), ON_R = new THREE.Color(0xff3b30);
+  const ledGlow = {}, ledLights = {}; let ledRedMat, ledGreenMat;
   { const g = new THREE.Group();
     const mk = (x, color, emissive) => { const m = new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: 0.2, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.92 });
       const l = new THREE.Group(); l.add(cyl(0.2, 0.06, m, 0, 0.03, 0, 24)); l.add(cyl(0.14, 0.26, m, 0, 0.19, 0, 24)); const d = new THREE.Mesh(new THREE.SphereGeometry(0.14, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), m); d.position.y = 0.32; l.add(d);
       l.add(box(0.03, 0.3, 0.03, silver(), -0.05, -0.1, 0)); l.add(box(0.03, 0.2, 0.03, silver(), 0.05, -0.05, 0));
       l.position.set(x, 0, -0.1); g.add(l); return m; };
-    ledGreenMat = mk(-0.45, 0x2fbf6a, 0x1a8f4a); ledRedMat = mk(0.45, 0xe53935, 0xb71c1c);
+    ledGreenMat = mk(-0.45, 0x2fbf6a, 0x18e060); ledRedMat = mk(0.45, 0xe53935, 0xff1a14);
+    ledGreenMat.toneMapped = false; ledRedMat.toneMapped = false;   // keep the colour saturated, never washed out to white
     g.add(box(0.5, 0.1, 0.2, mat(0xcfc8b4, { roughness: 0.6 }), -0.45, 0.05, 0.28)); g.add(box(0.5, 0.1, 0.2, mat(0xcfc8b4, { roughness: 0.6 }), 0.45, 0.05, 0.28));
     reg('led', g);
-    const glow = (col) => { const t = canvasTex(64, 64, (c) => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); });
-      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 })); s.scale.setScalar(1.3); return s; };
-    ledGlow.g = glow('rgba(47,191,106,.95)'); ledGlow.r = glow('rgba(229,57,53,.95)');
+    const glow = (col) => { const t = canvasTex(64, 64, (c) => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, col); gr.addColorStop(1, col.replace(/,[^,]*\)$/, ',0)')); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); });
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, toneMapped: false })); s.scale.setScalar(1.3); return s; };
+    ledGlow.g = glow('rgba(30,230,100,.9)'); ledGlow.r = glow('rgba(255,30,20,.95)');
+    ledGlow.w = glow('rgba(255,40,25,.6)'); ledGlow.w.scale.setScalar(4.2); ledGlow.w.position.set(0.45, 0.5, -0.1); g.add(ledGlow.w);   // wide red warning halo
+    ledLights.r = new THREE.PointLight(0xff2a1a, 0, 11, 1.4); ledLights.r.position.set(0.45, 1.1, 0.1); g.add(ledLights.r);
+    ledLights.g = new THREE.PointLight(0x2bff7a, 0, 5, 1.6); ledLights.g.position.set(-0.45, 0.9, 0.1); g.add(ledLights.g);
     ledGlow.g.position.set(-0.45, 0.36, -0.1); ledGlow.r.position.set(0.45, 0.36, -0.1); g.add(ledGlow.g, ledGlow.r); }
 
   // flame prop (appears on simulate)
@@ -303,12 +308,16 @@ export function initBoard({ wrap, canvas, pinsEl, tipEl, legendEl, btnExplode, b
     // OLED refresh (500 ms)
     blink += dt; if (blink >= 0.5) { blink -= 0.5; tick = !tick; drawOled(); }
     // LEDs
-    const gOn = alert ? 0 : 1, rOn = alert ? (tick ? 1 : 0.25) : 0;
-    ledGreenMat.emissiveIntensity += ((0.2 + gOn * 1.5) - ledGreenMat.emissiveIntensity) * Math.min(1, dt * 12);
-    ledRedMat.emissiveIntensity += ((0.12 + rOn * 2.2) - ledRedMat.emissiveIntensity) * Math.min(1, dt * 12);
-    ledGlow.g.material.opacity += (gOn * 0.75 - ledGlow.g.material.opacity) * Math.min(1, dt * 12);
-    ledGlow.r.material.opacity += (rOn * 0.9 - ledGlow.r.material.opacity) * Math.min(1, dt * 12);
-    // buzzer shake + waves
+    const gOn = alert ? 0 : 1, rOn = alert ? (tick ? 1 : 0.2) : 0, k = Math.min(1, dt * 12);
+    ledGreenMat.emissiveIntensity += ((0.12 + gOn * 0.95) - ledGreenMat.emissiveIntensity) * k;
+    ledRedMat.emissiveIntensity += ((0.1 + rOn * 1.1) - ledRedMat.emissiveIntensity) * k;
+    ledGlow.g.material.opacity += (gOn * 0.7 - ledGlow.g.material.opacity) * k;
+    ledGlow.r.material.opacity += (rOn * 0.95 - ledGlow.r.material.opacity) * k;
+    ledGlow.w.material.opacity += (rOn * 0.6 - ledGlow.w.material.opacity) * k;
+    ledGreenMat.color.lerpColors(OFF_G, ON_G, Math.max(0, Math.min(1, (ledGreenMat.emissiveIntensity - 0.12) / 0.95)));
+    ledRedMat.color.lerpColors(OFF_R, ON_R, Math.max(0, Math.min(1, (ledRedMat.emissiveIntensity - 0.1) / 1.1)));
+    ledLights.r.intensity += (rOn * 26 - ledLights.r.intensity) * k;
+    ledLights.g.intensity += (gOn * 2.5 - ledLights.g.intensity) * k;
     const bz = parts.buzz.g; bz.rotation.z = alert ? Math.sin(time * 70) * 0.025 : 0;
     if (alert) { accT += dt; if (accT > 0.5) { accT = 0; const w = waves.find((x) => x.t < 0); if (w) { w.t = 0; } } }
     waves.forEach((w) => { if (w.t >= 0) { w.t += dt / 1.1; const s = 1 + w.t * 2.6; w.m.scale.setScalar(s); w.m.position.set(parts.buzz.g.position.x, 0.62, parts.buzz.g.position.z); w.m.material.opacity = (1 - w.t) * 0.8; if (w.t >= 1) { w.t = -1; w.m.material.opacity = 0; } } });
