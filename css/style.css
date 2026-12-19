@@ -605,7 +605,7 @@ html,body{overflow-x:clip;max-width:100%}
 .pf-stack.in>div{transition:opacity .6s var(--ease),transform .6s var(--ease),background .25s,color .25s}
 .pf-stack>div:nth-child(2){transition-delay:.08s}.pf-stack>div:nth-child(3){transition-delay:.16s}.pf-stack>div:nth-child(4){transition-delay:.24s}
 .pf-stack>div:hover{transition-delay:0s}
-.pf-stack .ic{position:absolute;right:14px;top:12px;width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;color:var(--ink-3);transition:color .25s}
+.pf-stack .ic{position:absolute;right:14px;top:10px;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;color:var(--ink-3);transition:color .25s}
 .pf-stack>div:hover .ic{color:var(--acc)}
 .ic-scan{animation:icY 2.4s ease-in-out infinite alternate}
 @keyframes icY{from{transform:translateY(0)}to{transform:translateY(14px)}}
