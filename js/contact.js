@@ -1,4 +1,5 @@
-// Contact: anonymous message form (delivered to the owner's inbox via Web3Forms)
+// Contact: anonymous message form. Delivered to the owner's inbox through FormSubmit (unlimited),
+// with Web3Forms as an automatic backup if FormSubmit fails.
 // plus a "Mail me" button. The address is assembled here, not written in the page markup.
 const TO = atob('eW91c3VmYmluc2hhaGluMUBnbWFpbC5jb20=');   // used only by the "Mail me" button
 const KEY = 'f9fa8355-6e45-4d39-9e69-13fd904e371c';        // Web3Forms access key (public by design; messages go to the owner's inbox)
@@ -127,17 +128,29 @@ export function initContact() {
     fx.burst(message);
     form.reset(); count.textContent = '0/1500'; meter.style.transform = ''; form.classList.remove('typing');   // box clears right away
     const t0 = Date.now();
-    const ctl = new AbortController();
-    const slow = setTimeout(() => say('Still sending, the mail service is slow…'), 8000);
-    const kill = setTimeout(() => ctl.abort(), 25000);
+    const slow = setTimeout(() => say('Still sending, the mail service is slow…'), 7000);
+    // One POST with its own timeout. Returns normally only when the service says it accepted the message.
+    const post = async (url, body, ms) => {
+      const ctl = new AbortController(), kill = setTimeout(() => ctl.abort(), ms);
+      try {
+        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
+        const raw = await r.text(); let j = {}; try { j = JSON.parse(raw); } catch (_) {}
+        console.info('[contact]', new URL(url).host, r.status, raw.slice(0, 200));
+        if (!r.ok || String(j.success) === 'false') throw new Error(j.message || ('HTTP ' + r.status));
+      } catch (e) { throw ctl.signal.aborted ? new Error('no reply (timeout)') : e; }
+      finally { clearTimeout(kill); }
+    };
     try {
-      const r = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, signal: ctl.signal,
-        body: JSON.stringify({ access_key: KEY, subject: 'Anonymous message from your portfolio', from_name: 'Portfolio visitor', message }),
-      });
-      const raw = await r.text(); let j = {}; try { j = JSON.parse(raw); } catch (_) {}
-      console.info('[contact] web3forms', r.status, raw.slice(0, 300));
-      if (!r.ok || String(j.success) === 'false') throw new Error(j.message || ('HTTP ' + r.status));
+      try {
+        // 1) FormSubmit: free and unlimited
+        await post(`https://formsubmit.co/ajax/${encodeURIComponent(TO)}`,
+          { message, _subject: 'Anonymous message from your portfolio', _template: 'table', _captcha: 'false' }, 12000);
+      } catch (e1) {
+        // 2) Web3Forms as the backup (250 per month)
+        console.warn('[contact] FormSubmit failed, using Web3Forms:', e1);
+        await post('https://api.web3forms.com/submit',
+          { access_key: KEY, subject: 'Anonymous message from your portfolio', from_name: 'Portfolio visitor', message }, 15000);
+      }
       try { localStorage.setItem('ys_sent', String(Date.now())); } catch (_) {}
       await new Promise((ok) => setTimeout(ok, Math.max(0, 900 - (Date.now() - t0))));   // let the packet reach the inbox
       say('Delivered. Thank you for the message!', 'ok');
@@ -145,8 +158,8 @@ export function initContact() {
     } catch (err) {
       console.warn('[contact] failed:', err);
       form.message.value = message; form.classList.add('typing'); form.message.dispatchEvent(new Event('input'));   // give the text back
-      const why = ctl.signal.aborted ? 'no reply from the mail service (timeout)' : String(err.message || err).replace(/<[^>]*>/g, '').replace(/[.\s]+$/, '').slice(0, 140);
+      const why = String(err.message || err).replace(/<[^>]*>/g, '').replace(/[.\s]+$/, '').slice(0, 140);
       say(`Could not send: ${why}. Please use the “Mail me” button instead.`, 'err');
-    } finally { clearTimeout(slow); clearTimeout(kill); send.disabled = false; form.classList.remove('sending'); }
+    } finally { clearTimeout(slow); send.disabled = false; form.classList.remove('sending'); }
   });
 }
