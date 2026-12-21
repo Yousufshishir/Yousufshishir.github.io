@@ -1,7 +1,7 @@
-// Contact: anonymous message form (delivered to the owner's inbox via FormSubmit)
+// Contact: anonymous message form (delivered to the owner's inbox via Web3Forms)
 // plus a "Mail me" button. The address is assembled here, not written in the page markup.
-// First ever submission: FormSubmit emails the owner an activation link, click it once.
-const TO = atob('eW91c3VmYmluc2hhaGluMUBnbWFpbC5jb20=');
+const TO = atob('eW91c3VmYmluc2hhaGluMUBnbWFpbC5jb20=');   // used only by the "Mail me" button
+const KEY = 'f9fa8355-6e45-4d39-9e69-13fd904e371c';        // Web3Forms access key (public by design; messages go to the owner's inbox)
 
 export function initContact() {
   const mailMe = document.getElementById('mailMe');
@@ -40,12 +40,12 @@ export function initContact() {
     const slow = setTimeout(() => say('Still sending, the mail service is slow…'), 8000);
     const kill = setTimeout(() => ctl.abort(), 25000);
     try {
-      const r = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(TO)}`, {
+      const r = await fetch('https://api.web3forms.com/submit', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, signal: ctl.signal,
-        body: JSON.stringify({ message, _subject: 'Anonymous message from your portfolio', _template: 'table', _captcha: 'false' }),
+        body: JSON.stringify({ access_key: KEY, subject: 'Anonymous message from your portfolio', from_name: 'Portfolio visitor', message }),
       });
       const raw = await r.text(); let j = {}; try { j = JSON.parse(raw); } catch (_) {}
-      console.info('[contact] formsubmit', r.status, raw.slice(0, 300));
+      console.info('[contact] web3forms', r.status, raw.slice(0, 300));
       if (!r.ok || String(j.success) === 'false') throw new Error(j.message || ('HTTP ' + r.status));
       try { localStorage.setItem('ys_sent', String(Date.now())); } catch (_) {}
       await new Promise((ok) => setTimeout(ok, Math.max(0, 900 - (Date.now() - t0))));   // let the packet reach the inbox
