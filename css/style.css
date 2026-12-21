@@ -849,3 +849,53 @@ html,body{overflow-x:clip;max-width:100%}
 .cform.done .tx-b{animation:txland .9s var(--ease)}
 .tx-b.tick{animation:boxtick .24s var(--ease)}
 @media (prefers-reduced-motion:reduce){.ecg-g,.links .btn::after,.tx-b,.contact.typing .c-opt,.contact.typing .mail .m-c i,.rip{animation:none!important}}
+
+
+/* ---------- v12: extra motion layer (additive; see js/fx.js) ---------- */
+.fx-grid{position:fixed;left:0;top:0;z-index:0;pointer-events:none}
+.fx-pen{position:fixed;left:0;top:0;z-index:64;pointer-events:none}
+.fx-host{position:relative}
+
+/* left signal trace */
+.fx-trace{position:fixed;left:14px;top:84px;bottom:26px;width:2px;z-index:62;pointer-events:none;background:repeating-linear-gradient(var(--line-2) 0 3px,transparent 3px 8px)}
+.fx-trace .tr-f{position:absolute;inset:0;background:var(--acc);transform-origin:top;transform:scaleY(0);transition:transform .15s linear}
+.fx-trace .tr-h{position:absolute;left:-4px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--paper);border:2px solid var(--acc);box-shadow:0 0 0 4px rgba(242,86,29,.16),0 0 14px rgba(242,86,29,.7);transition:transform .15s linear;animation:trh 1.6s ease-in-out infinite}
+@keyframes trh{50%{box-shadow:0 0 0 8px rgba(242,86,29,0),0 0 22px rgba(242,86,29,.9)}}
+.fx-trace .tr-n{position:absolute;left:-3px;width:8px;height:8px;margin-top:-4px;background:var(--paper);border:1.5px solid var(--ink-3);transform:rotate(45deg);transition:background .3s,border-color .3s}
+.fx-trace .tr-n.on{background:var(--acc);border-color:var(--acc)}
+.fx-trace .tr-n.ping::after{content:"";position:absolute;inset:-2px;border:1.5px solid var(--acc);animation:trp .9s var(--ease) forwards}
+@keyframes trp{to{inset:-14px;opacity:0}}
+@media (max-width:760px){.fx-trace{left:12px;opacity:.8}}
+
+/* section dimension line */
+.fx-dim{position:absolute;left:0;right:0;top:-26px;height:12px;pointer-events:none}
+.fx-dim u{position:absolute;left:0;right:0;top:5px;height:0;border-top:1px solid var(--ink-3);transform-origin:left;transform:scaleX(0);transition:transform 1.3s .15s var(--ease)}
+.fx-dim u::before,.fx-dim u::after{content:"";position:absolute;top:-6px;width:0;height:11px;border-left:1px solid var(--ink-3)}
+.fx-dim u::before{left:0}.fx-dim u::after{right:0}
+.fx-dim em{position:absolute;left:50%;top:-1px;translate:-50% 0;padding:0 10px;background:var(--paper);font:500 10px/12px var(--f-m);letter-spacing:.18em;font-style:normal;color:var(--acc);opacity:0;transition:opacity .4s .5s}
+.sh.fx-in .fx-dim u{transform:scaleX(1)}
+.sh.fx-in .fx-dim em{opacity:1}
+
+/* card laser scan + brackets */
+.fx-scan{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}
+.fx-scan s{position:absolute;left:0;right:0;top:0;height:60px;opacity:0;background:linear-gradient(rgba(242,86,29,0),rgba(242,86,29,.16));border-bottom:1.5px solid var(--acc);transform:translateY(-70px)}
+.fx-on>.fx-scan s{animation:fxscan 1.5s var(--ease) both}
+@keyframes fxscan{0%{opacity:1;transform:translateY(-70px)}85%{opacity:1}100%{opacity:0;transform:translateY(calc(var(--fh,600px)))}}
+.fx-cb{position:absolute;width:0;height:0;border:0 solid var(--acc);pointer-events:none;z-index:5;transition:width .55s var(--ease),height .55s var(--ease)}
+.fx-cb.tl{left:-5px;top:-5px;border-width:2px 0 0 2px}.fx-cb.tr{right:-5px;top:-5px;border-width:2px 2px 0 0}
+.fx-cb.bl{left:-5px;bottom:-5px;border-width:0 0 2px 2px}.fx-cb.br{right:-5px;bottom:-5px;border-width:0 2px 2px 0}
+.fx-on>.fx-cb{width:16px;height:16px}
+.rel:hover>.fx-cb,.proj-info:hover>.fx-cb{width:26px;height:26px}
+
+/* BOM rows: LED + energise line on hover */
+.bom-row::before{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 rgba(242,86,29,.6);transform:scale(0);transition:transform .2s var(--ease)}
+.bom-row::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
+.bom-row:hover::before{transform:scale(1);animation:led 1s ease-out infinite}
+.bom-row:hover::after{transform:scaleX(1)}
+@keyframes led{to{box-shadow:0 0 0 10px rgba(242,86,29,0)}}
+
+/* faint scan line */
+.fx-sweep{position:fixed;top:0;bottom:0;left:0;width:2px;z-index:63;pointer-events:none;opacity:0;background:linear-gradient(transparent,rgba(242,86,29,.55) 30%,rgba(242,86,29,.55) 70%,transparent);box-shadow:0 0 18px 2px rgba(242,86,29,.25)}
+.fx-sweep.run{animation:fxsw 1.9s cubic-bezier(.5,0,.3,1) forwards}
+@keyframes fxsw{0%{opacity:0;transform:translateX(0)}12%{opacity:1}88%{opacity:1}100%{opacity:0;transform:translateX(100vw)}}
+@media (prefers-reduced-motion:reduce){.fx-trace,.fx-sweep,.fx-grid,.fx-pen,.fx-dim,.fx-scan,.fx-cb{display:none}}
