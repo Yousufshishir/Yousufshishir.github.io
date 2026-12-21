@@ -850,3 +850,14 @@ html,body{overflow-x:clip;max-width:100%}
 .tx-b.tick{animation:boxtick .24s var(--ease)}
 @media (prefers-reduced-motion:reduce){.ecg-g,.links .btn::after,.tx-b,.contact.typing .c-opt,.contact.typing .mail .m-c i,.rip{animation:none!important}}
 
+
+/* ---------- v13: light letter animation for names (js/names.js) ---------- */
+.nl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.nw{display:inline-block;white-space:nowrap}
+.nl{display:inline-block;transition:transform .35s var(--ease),color .2s}
+.names-on [data-nl=big] .nl{opacity:0;transform:translateY(60%)}
+.names-on [data-nl=big].nl-in .nl{opacity:1;transform:none;transition:transform .9s var(--ease),opacity .6s;transition-delay:calc(var(--i) * 40ms)}
+.names-on [data-nl=big].nl-done .nl{transition:transform .35s var(--ease),color .2s;transition-delay:0s}
+.nl-sweep .nl{animation:nlsw .9s var(--ease) both;animation-delay:calc(var(--i) * 45ms)}
+@keyframes nlsw{40%{transform:translateY(-9%);color:var(--acc)}}
+@media (prefers-reduced-motion:reduce){.names-on [data-nl=big] .nl{opacity:1;transform:none}.nl-sweep .nl{animation:none}}
