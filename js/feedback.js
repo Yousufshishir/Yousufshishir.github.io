@@ -51,18 +51,34 @@ function fail(e, where) {
   const st = $('#stars'); if (st) st.querySelectorAll('button').forEach((b) => (b.disabled = true));
 }
 
-// One id per physical device (not per browser): a hash of hardware/OS traits that stay the same
-// in a normal tab, an incognito tab and other browsers on that device. Only this anonymous hash is stored.
+// One id per physical DEVICE (not per browser). It uses only traits that are the same in every browser
+// on the same device: physical screen resolution, CPU cores, OS family, timezone and the GPU model.
+// Browser-specific things (language, user agent, canvas, WebGL string format) are left out or normalised.
+// Only the resulting anonymous hash is stored.
+export function gpuKey(r) {
+  r = String(r || '').toLowerCase()
+    .replace(/\(0x[0-9a-f]+\)/g, ' ')
+    .replace(/direct3d\d*|d3d\d+|vs_\d_\d|ps_\d_\d|opengl( es)?[\s\d.]*|metal( renderer)?|angle|unspecified version|\/pcie\/sse2|google|inc\.?|llc/g, ' ');
+  const vendor = /nvidia|geforce|quadro|rtx|gtx/.test(r) ? 'n' : /amd|ati\b|radeon/.test(r) ? 'a' : /intel/.test(r) ? 'i'
+    : /apple/.test(r) ? 'ap' : /adreno|qualcomm/.test(r) ? 'ad' : /mali|arm\b/.test(r) ? 'm' : /powervr|imagination/.test(r) ? 'p' : '?';
+  const nums = [...new Set(r.match(/\b[a-z]?\d{2,}[a-z]*\b|\bm\d\b/g) || [])].sort();   // e.g. 620, 1650, 619, m1, g78
+  return vendor + ':' + nums.join('.');
+}
+function osKey() {
+  const u = navigator.userAgent;
+  return /Android/i.test(u) ? 'android' : /iPhone|iPad|iPod/i.test(u) || (/Macintosh/i.test(u) && navigator.maxTouchPoints > 1) ? 'ios'
+    : /Windows/i.test(u) ? 'win' : /Mac/i.test(u) ? 'mac' : /CrOS/i.test(u) ? 'cros' : /Linux/i.test(u) ? 'linux' : 'other';
+}
 async function deviceId() {
-  let gl = '';
+  let gpu = '';
   try {
     const c = document.createElement('canvas'), g = c.getContext('webgl') || c.getContext('experimental-webgl');
-    if (g) { const x = g.getExtension('WEBGL_debug_renderer_info'); gl = x ? g.getParameter(x.UNMASKED_VENDOR_WEBGL) + '|' + g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.VENDOR) + '|' + g.getParameter(g.RENDERER); }
+    if (g) { const x = g.getExtension('WEBGL_debug_renderer_info'); gpu = g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER); }
   } catch (_) {}
-  const scr = [screen.width, screen.height].sort((a, b) => a - b).join('x');   // same in portrait and landscape
+  const dpr = devicePixelRatio || 1;
+  const phys = [Math.round(screen.width * dpr), Math.round(screen.height * dpr)].sort((a, b) => a - b).join('x');   // unchanged by browser zoom / rotation
   let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (_) {}
-  const raw = [gl, scr, screen.colorDepth, Math.round((devicePixelRatio || 1) * 100), navigator.hardwareConcurrency || 0,
-    navigator.maxTouchPoints || 0, tz, (navigator.languages || [navigator.language]).slice(0, 2).join(','), navigator.platform].join('~');
+  const raw = [osKey(), phys, navigator.hardwareConcurrency || 0, tz, gpuKey(gpu)].join('~');
   try {
     const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
     return 'd' + [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 40);

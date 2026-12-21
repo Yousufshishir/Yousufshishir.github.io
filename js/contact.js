@@ -7,7 +7,7 @@ const KEY = 'f9fa8355-6e45-4d39-9e69-13fd904e371c';        // Web3Forms access k
 function typingFx(form) {
   const ta = form.message, tx = form.querySelector('.tx'), box = form.querySelector('.tx-b');
   const cv = document.getElementById('scope'), fld = form.querySelector('.fld.msg');
-  const dot = document.querySelector('.mail em');
+  const sec = document.getElementById('contact'), opt = form.querySelector('.c-opt');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ACC = '#f2561d', INK = '#1b2026', MUTE = 'rgba(27,32,38,.35)';
 
@@ -49,6 +49,9 @@ function typingFx(form) {
   const bump = () => {
     const n = performance.now(); if (!box || n - lastTick < 90) return; lastTick = n;
     box.classList.remove('tick'); void box.offsetWidth; box.classList.add('tick');
+    if (box.offsetParent && box.querySelectorAll('.rip').length < 4 && !reduce) {
+      const r = document.createElement('i'); r.className = 'rip'; box.appendChild(r); setTimeout(() => r.remove(), 750);
+    }
   };
   const packet = (ch, del) => {
     if (reduce || live > 16 || !tx) return;
@@ -61,24 +64,29 @@ function typingFx(form) {
     el.animate(a, { duration: 420 + Math.random() * 180, easing: 'cubic-bezier(.3,.7,.3,1)' }).onfinish = () => { el.remove(); live--; if (!del) bump(); };
   };
 
+  // --- section-wide state: transmitting label, progress line under the headline, bigger brackets, faster pulse ---
+  let idleT = 0;
+  const setLive = (on) => { sec.classList.toggle('typing', on); if (opt) opt.textContent = on ? '● transmitting' : 'anonymous'; };
+  const progress = () => sec.style.setProperty('--p', (1 - Math.exp(-ta.value.length / 140)).toFixed(3));
   // --- small global reactions ---
   let hitT = 0;
   const hit = () => {
     fld.classList.add('hit'); clearTimeout(hitT); hitT = setTimeout(() => fld.classList.remove('hit'), 120);
-    if (dot) { dot.classList.remove('beat'); void dot.offsetWidth; dot.classList.add('beat'); }
   };
 
   ta.addEventListener('input', (e) => {
     const type = e.inputType || '', del = type.startsWith('delete');
     sign = del ? -1 : 1; mode = del ? 1 : 0; energy = Math.min(1.7, energy + (del ? 0.7 : 1)); kick(); hit();
+    progress(); setLive(true); clearTimeout(idleT); idleT = setTimeout(() => setLive(false), 2600);
     if (type === 'insertFromPaste' || type === 'insertFromDrop') {
       [...ta.value.slice(-8)].forEach((c, i) => setTimeout(() => packet(c, false), i * 45));
     } else packet(e.data, del);
   });
 
   return {
-    burst(text) {                       // on send: the whole message streams out
-      sign = 1; mode = 0; energy = 1.7; kick(); hit();
+    burst(text) {                       // on send: the whole message streams out, the headline line flashes green
+      sign = 1; mode = 0; energy = 1.7; kick(); hit(); setLive(true); clearTimeout(idleT);
+      sec.classList.add('sent'); setTimeout(() => { sec.classList.remove('sent'); sec.style.setProperty('--p', 0); setLive(false); }, 1700);
       [...text.replace(/\s+/g, ' ').slice(0, 14)].forEach((c, i) => setTimeout(() => packet(c, false), i * 55));
     },
   };
