@@ -318,6 +318,7 @@ window.addEventListener('DOMContentLoaded',function(){
       <h3 class="c-bar"><span></span>Send a message<em class="c-opt">anonymous</em></h3>
       <div class="c-body">
         <label class="fld msg"><span>Message <b id="cCount">0/1500</b></span><textarea name="message" rows="4" maxlength="1500" required></textarea><i class="c-meter"><u id="cMeter"></u></i></label>
+        <canvas class="scope" id="scope" aria-hidden="true"></canvas>
         
         <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="c-act">
@@ -342,7 +343,7 @@ window.addEventListener('DOMContentLoaded',function(){
           <button type="button" role="radio" aria-checked="false" aria-label="4 stars" data-v="4"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.8 5.9 21.2l1.4-6.8L2.2 9.7l6.9-.8z"/></svg></button>
           <button type="button" role="radio" aria-checked="false" aria-label="5 stars" data-v="5"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.8 5.9 21.2l1.4-6.8L2.2 9.7l6.9-.8z"/></svg></button>
         </div>
-        <p class="r-hint" id="rHint">Tap a star. One rating per visitor; you can change it later.</p>
+        <p class="r-hint" id="rHint">Tap a star. One rating per device; you can change it later.</p>
         <div class="r-vis"><span><i class="live"></i>TOTAL VISITORS</span><b id="rVis">—</b></div>
       </div>
     </div>
