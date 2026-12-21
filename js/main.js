@@ -243,6 +243,34 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
   $$('.pf-stack, .pf-dim').forEach((el) => ioIn.observe(el));
 }
 
+// ---------- click sonar ring ----------
+if (!reduce) {
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), rings = [];
+  cv.setAttribute('aria-hidden', 'true');
+  cv.style.cssText = 'position:fixed;left:0;top:0;z-index:64;pointer-events:none';
+  document.body.append(cv);
+  let W = 0, H = 0, dpr = 1, run = 0;
+  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; };
+  size(); addEventListener('resize', size);
+  function draw(now) {
+    run = 0; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    for (let k = rings.length - 1; k >= 0; k--) {
+      const r = rings[k], p = (now - r.t) / 750;
+      if (p >= 1) { rings.splice(k, 1); continue; }
+      const rad = 6 + (1 - Math.pow(1 - p, 3)) * 64, al = 1 - p;
+      g.strokeStyle = `rgba(242,86,29,${al})`; g.lineWidth = 1.6; g.beginPath(); g.arc(r.x, r.y, rad, 0, 6.2832); g.stroke();
+      g.lineWidth = 1.2;
+      for (let n = 0; n < 8; n++) {
+        const an = r.a + n * 0.7854 + p * 0.9, i1 = rad + 4, i2 = rad + 4 + 8 * (1 - p);
+        g.beginPath(); g.moveTo(r.x + Math.cos(an) * i1, r.y + Math.sin(an) * i1); g.lineTo(r.x + Math.cos(an) * i2, r.y + Math.sin(an) * i2); g.stroke();
+      }
+      g.strokeStyle = `rgba(242,86,29,${al * 0.5})`; g.beginPath(); g.arc(r.x, r.y, rad * 0.55, 0, 6.2832); g.stroke();
+    }
+    if (rings.length) run = requestAnimationFrame(draw);
+  }
+  addEventListener('pointerdown', (e) => { rings.push({ x: e.clientX, y: e.clientY, t: performance.now(), a: Math.random() * 6.28 }); if (!run) run = requestAnimationFrame(draw); }, { passive: true });
+}
+
 // ---------- contact form + visitors/rating ----------
 import('./contact.js?v=15').then((m) => m.initContact()).catch((e) => console.error('contact failed', e));
 import('./feedback.js?v=14').then((m) => m.initFeedback({ reduce })).catch((e) => { console.error('feedback failed', e); root.classList.add('no-fb'); });
