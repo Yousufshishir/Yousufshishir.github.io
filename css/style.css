@@ -810,3 +810,42 @@ html,body{overflow-x:clip;max-width:100%}
 .stars.locked button:hover{transform:none;box-shadow:none}
 @media (max-width:480px){.scope{height:30px}}
 @media (prefers-reduced-motion:reduce){.tx-b.tick,.mail em.beat{animation:none}}
+
+/* ===== v11 · whole-section life ===== */
+/* headline: transmission line under it fills while you type, goes green on send */
+.mail .m-c{position:relative}
+.mail .m-c::before{content:"";position:absolute;left:0;top:-2px;height:3px;width:calc(var(--p,0)*100%);background:var(--acc);transition:width .35s var(--ease),background .3s;box-shadow:0 0 10px rgba(242,86,29,.55)}
+.contact.sent .m-c::before{width:100%;background:#1d7a46;box-shadow:0 0 12px rgba(29,122,70,.6)}
+.contact.typing .mail .m-c i{animation:arrnudge .6s ease-in-out infinite}
+@keyframes arrnudge{50%{transform:translateY(5px)}}
+.mail em.beat{animation:none}
+/* brackets of both cards grow while typing */
+.cform::before,.rate-card::before,.cform::after,.rate-card::after{transition:width .3s var(--ease),height .3s var(--ease),left .3s var(--ease),top .3s var(--ease),right .3s var(--ease),bottom .3s var(--ease),border-color .3s}
+.contact.typing .cform::before,.contact.typing .rate-card::before{width:24px;height:24px;left:-10px;top:-10px}
+.contact.typing .cform::after,.contact.typing .rate-card::after{width:24px;height:24px;right:-10px;bottom:-10px}
+.contact.sent .cform::before,.contact.sent .cform::after{border-color:#1d7a46}
+/* header status */
+.c-opt{transition:color .2s}
+.contact.typing .c-opt{animation:blinkopt 1s steps(2,end) infinite}
+@keyframes blinkopt{50%{opacity:.45}}
+/* INBOX sonar ring */
+.tx-b{overflow:visible}
+.rip{position:absolute;inset:-1px;border:1.5px solid var(--acc);pointer-events:none;animation:rip .72s ease-out forwards}
+@keyframes rip{from{transform:scale(1);opacity:.85}to{transform:scale(2.3,3.2);opacity:0}}
+/* heartbeat line in the rating card, quickens while someone types */
+.ecg{flex:1;min-width:30px;height:22px;margin:0 14px;overflow:hidden;align-self:center}
+.ecg path{fill:none;stroke:var(--acc);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.ecg-g{animation:ecg 3.2s linear infinite}
+.contact.typing .ecg-g{animation-duration:1.1s}
+.contact.sent .ecg path{stroke:#1d7a46}
+@keyframes ecg{to{transform:translateX(-140px)}}
+/* idle sheen on the two buttons, INBOX breathing */
+.links .btn{position:relative;overflow:hidden}
+.links .btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:38%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.3),transparent);transform:skewX(-20deg);animation:sheen 6.5s ease-in-out infinite;pointer-events:none}
+.links .btn:not(.solid)::after{background:linear-gradient(100deg,transparent,rgba(242,86,29,.25),transparent);animation-delay:1.4s}
+@keyframes sheen{0%,62%{left:-60%}100%{left:150%}}
+.tx-b{animation:breathe 3.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{border-color:var(--ink-3)}50%{border-color:var(--acc)}}
+.cform.done .tx-b{animation:txland .9s var(--ease)}
+.tx-b.tick{animation:boxtick .24s var(--ease)}
+@media (prefers-reduced-motion:reduce){.ecg-g,.links .btn::after,.tx-b,.contact.typing .c-opt,.contact.typing .mail .m-c i,.rip{animation:none!important}}
