@@ -644,3 +644,46 @@ html,body{overflow-x:clip;max-width:100%}
   .pf-card .tb{flex:1;display:flex;flex-direction:column}
   .pf-card .tb div{flex:1;align-content:center}
 }
+
+/* ===== v8 · contact form, rating, visitors ===== */
+.no-fb .fb-row,.no-fb .rate-card{display:none}
+.no-fb .c-grid{grid-template-columns:minmax(0,760px)}
+.c-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(22px,3vw,44px);margin-top:clamp(48px,6vw,86px);align-items:stretch}
+.cform,.rate-card{position:relative;border:1.5px solid var(--ink);background:rgba(255,255,255,.34);box-shadow:8px 8px 0 rgba(27,32,38,.09);display:flex;flex-direction:column}
+.c-bar{display:flex;align-items:center;gap:12px;margin:0;padding:11px 22px;background:var(--ink);color:var(--paper);font:600 11px var(--f-m);letter-spacing:.24em;text-transform:uppercase}
+.c-bar span{width:9px;height:9px;background:var(--acc);flex:none}
+.c-bar::after{content:"";flex:1;height:1px;background:rgba(236,232,220,.28)}
+.c-body{padding:22px;display:flex;flex-direction:column;gap:16px;flex:1}
+.fld{display:block}
+.fld span{display:block;margin-bottom:7px;font:500 10.5px var(--f-m);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.fld input,.fld textarea{width:100%;padding:13px 14px;font:400 16px/1.5 var(--f-s);color:var(--ink);background:var(--paper-3);border:1.5px solid var(--ink);border-radius:0;outline:0;transition:box-shadow .18s,transform .18s,border-color .18s;resize:vertical}
+.fld textarea{min-height:130px}
+.fld input:focus,.fld textarea:focus{border-color:var(--acc);box-shadow:4px 4px 0 var(--acc);transform:translate(-2px,-2px)}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+.c-act{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:4px}
+.c-alt{background:none;border:0;padding:0;font:500 11px var(--f-m);letter-spacing:.08em;color:var(--ink-2);cursor:pointer;border-bottom:1.5px solid var(--acc)}
+.c-alt:hover{background:var(--acc);color:#fff}
+.btn:disabled{opacity:.55;pointer-events:none}
+.c-stat{margin:0;min-height:1.5em;font:500 12px/1.5 var(--f-m);letter-spacing:.04em;color:var(--ink-2)}
+.c-stat[data-k=ok]{color:#1d7a46}.c-stat[data-k=err]{color:#b3321a}
+/* rating card */
+.r-top{display:flex;align-items:flex-end;gap:16px;border-bottom:1px dashed var(--line-2);padding-bottom:16px}
+.r-avg{font:700 clamp(64px,7vw,92px)/.8 var(--f-d);letter-spacing:-.01em}
+.r-meta{display:flex;flex-direction:column;gap:4px;padding-bottom:4px;font:500 10.5px var(--f-m);letter-spacing:.16em;color:var(--ink-3)}
+.r-n{color:var(--ink)}
+.stars{display:flex;gap:6px}
+.stars button{flex:1 1 0;min-width:0;max-width:64px;aspect-ratio:1;padding:8px;background:var(--paper-3);border:1.5px solid var(--ink);cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s}
+.stars button:hover,.stars button:focus-visible{transform:translateY(-3px);box-shadow:0 4px 0 var(--ink);outline:0}
+.stars svg{width:100%;height:100%;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;transition:fill .15s,stroke .15s}
+.stars button.on{background:rgba(242,86,29,.12)}
+.stars button.on svg{fill:var(--acc);stroke:var(--acc)}
+.stars button.prev svg{fill:var(--ink);stroke:var(--ink)}
+.stars.pop button.on svg{animation:starpop .45s var(--ease) both}
+.stars.pop button.on:nth-child(2) svg{animation-delay:.05s}.stars.pop button.on:nth-child(3) svg{animation-delay:.1s}.stars.pop button.on:nth-child(4) svg{animation-delay:.15s}.stars.pop button.on:nth-child(5) svg{animation-delay:.2s}
+@keyframes starpop{0%{transform:scale(.6) rotate(-20deg)}60%{transform:scale(1.2) rotate(6deg)}100%{transform:none}}
+.r-hint{margin:0;font:400 13px/1.6 var(--f-s);color:var(--ink-2)}
+.r-vis{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;padding-top:14px;border-top:1px dashed var(--line-2);font:500 10.5px var(--f-m);letter-spacing:.16em;color:var(--ink-3)}
+.r-vis b{font:700 30px/1 var(--f-d);letter-spacing:.02em;color:var(--ink)}
+@media (max-width:860px){.c-grid{grid-template-columns:minmax(0,1fr)}.cform,.rate-card{box-shadow:5px 5px 0 rgba(27,32,38,.09)}}
+@media (max-width:560px){.c-body{padding:16px}.c-bar{padding:10px 16px}.stars{gap:4px}.stars button{padding:6px}}
+@media (prefers-reduced-motion:reduce){.stars.pop button.on svg{animation:none}}
