@@ -36,21 +36,26 @@ export function initContact() {
     send.disabled = true; form.classList.add('sending'); say('Sending…');
     form.reset(); count.textContent = '0/1500'; meter.style.transform = ''; form.classList.remove('typing');   // box clears right away
     const t0 = Date.now();
+    const ctl = new AbortController();
+    const slow = setTimeout(() => say('Still sending, the mail service is slow…'), 8000);
+    const kill = setTimeout(() => ctl.abort(), 25000);
     try {
       const r = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(TO)}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, signal: ctl.signal,
         body: JSON.stringify({ message, _subject: 'Anonymous message from your portfolio', _template: 'table', _captcha: 'false' }),
       });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || String(j.success) === 'false') throw new Error(j.message || r.status);
+      const raw = await r.text(); let j = {}; try { j = JSON.parse(raw); } catch (_) {}
+      console.info('[contact] formsubmit', r.status, raw.slice(0, 300));
+      if (!r.ok || String(j.success) === 'false') throw new Error(j.message || ('HTTP ' + r.status));
       try { localStorage.setItem('ys_sent', String(Date.now())); } catch (_) {}
       await new Promise((ok) => setTimeout(ok, Math.max(0, 900 - (Date.now() - t0))));   // let the packet reach the inbox
       say('Delivered. Thank you for the message!', 'ok');
       form.classList.add('done'); setTimeout(() => form.classList.remove('done'), 2600);
     } catch (err) {
-      console.warn('contact', err);
+      console.warn('[contact] failed:', err);
       form.message.value = message; form.classList.add('typing'); form.message.dispatchEvent(new Event('input'));   // give the text back
-      say('Could not send from here. Please use the “Mail me” button instead.', 'err');
-    } finally { send.disabled = false; form.classList.remove('sending'); }
+      const why = ctl.signal.aborted ? 'no reply from the mail service (timeout)' : String(err.message || err).replace(/<[^>]*>/g, '').replace(/[.\s]+$/, '').slice(0, 140);
+      say(`Could not send: ${why}. Please use the “Mail me” button instead.`, 'err');
+    } finally { clearTimeout(slow); clearTimeout(kill); send.disabled = false; form.classList.remove('sending'); }
   });
 }
