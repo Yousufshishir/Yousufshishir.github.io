@@ -225,7 +225,7 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
     const io = new IntersectionObserver((es) => es.forEach((e) => {
       if (!e.isIntersecting) return; io.disconnect();
       card.style.setProperty('--ch', card.offsetHeight - 80 + 'px'); card.classList.add('sweep');
-      $$('.tb dd', card).forEach((dd, i) => decode(dd, 420 + i * 90));
+      $$('.tb dd:not([data-live])', card).forEach((dd, i) => decode(dd, 420 + i * 90));
     }), { threshold: 0.3 });
     io.observe(card);
     if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
@@ -242,3 +242,7 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
   const ioIn = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); ioIn.unobserve(e.target); } }), { threshold: 0.25 });
   $$('.pf-stack, .pf-dim').forEach((el) => ioIn.observe(el));
 }
+
+// ---------- contact form + visitors/rating ----------
+import('./contact.js').then((m) => m.initContact()).catch((e) => console.error('contact failed', e));
+import('./feedback.js').then((m) => m.initFeedback({ reduce })).catch((e) => { console.error('feedback failed', e); root.classList.add('no-fb'); });
