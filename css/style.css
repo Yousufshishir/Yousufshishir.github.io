@@ -861,3 +861,13 @@ html,body{overflow-x:clip;max-width:100%}
 .nl-sweep .nl{animation:nlsw .9s var(--ease) both;animation-delay:calc(var(--i) * 45ms)}
 @keyframes nlsw{40%{transform:translateY(-9%);color:var(--acc)}}
 @media (prefers-reduced-motion:reduce){.names-on [data-nl=big] .nl{opacity:1;transform:none}.nl-sweep .nl{animation:none}}
+.mail .nw,.mail .nl{display:inline-block}
+/* one timing for every name: quick, soft lift (hero name, titles, project names, nav) */
+.nl{transition:transform .35s var(--ease),color .2s,translate .3s var(--ease)}
+.ch{transition:transform .4s var(--ease),color .2s,translate .3s var(--ease)}
+.name .ch:hover{transform:none}
+.name .ln{padding-top:.16em;margin-top:-.11em}   /* room so a lifted hero letter is not clipped */
+/* the contact headline turns orange as a whole on hover (older rule); keep it letter by letter instead */
+.names-on .mail:hover .m-a,.names-on .mail:hover .m-b{color:var(--ink)}
+/* room above each word so a lifted letter is not clipped by the word reveal */
+.pf-head .w{padding-top:.16em;margin-top:-.16em}
