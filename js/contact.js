@@ -6,7 +6,11 @@ const TO = atob('eW91c3VmYmluc2hhaGluMUBnbWFpbC5jb20=');
 export function initContact() {
   const mailMe = document.getElementById('mailMe');
   if (mailMe) mailMe.addEventListener('click', () => {
-    location.href = `mailto:${TO}?subject=${encodeURIComponent('Hello from your portfolio')}`;
+    const su = encodeURIComponent('Hello from your portfolio');
+    const phone = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
+    if (phone) { location.href = `mailto:${TO}?subject=${su}`; return; }          // opens the Gmail / mail app
+    // desktop: open a Gmail compose window in a new tab, the portfolio stays where it is
+    window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(TO)}&su=${su}`, '_blank', 'noopener');
   });
 
   const form = document.getElementById('cform');
@@ -30,6 +34,7 @@ export function initContact() {
     try { if (Date.now() - (+localStorage.getItem('ys_sent') || 0) < 30000) return say('Please wait a few seconds before sending another message.', 'err'); } catch (_) {}
 
     send.disabled = true; form.classList.add('sending'); say('Sending…');
+    form.reset(); count.textContent = '0/1500'; meter.style.transform = ''; form.classList.remove('typing');   // box clears right away
     const t0 = Date.now();
     try {
       const r = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(TO)}`, {
@@ -40,11 +45,11 @@ export function initContact() {
       if (!r.ok || String(j.success) === 'false') throw new Error(j.message || r.status);
       try { localStorage.setItem('ys_sent', String(Date.now())); } catch (_) {}
       await new Promise((ok) => setTimeout(ok, Math.max(0, 900 - (Date.now() - t0))));   // let the packet reach the inbox
-      form.reset(); count.textContent = '0/1500'; meter.style.transform = ''; form.classList.remove('typing');
       say('Delivered. Thank you for the message!', 'ok');
       form.classList.add('done'); setTimeout(() => form.classList.remove('done'), 2600);
     } catch (err) {
       console.warn('contact', err);
+      form.message.value = message; form.classList.add('typing'); form.message.dispatchEvent(new Event('input'));   // give the text back
       say('Could not send from here. Please use the “Mail me” button instead.', 'err');
     } finally { send.disabled = false; form.classList.remove('sending'); }
   });
