@@ -307,23 +307,25 @@ window.addEventListener('DOMContentLoaded',function(){
 <!-- ===================== SHEET 05 · CONTACT ===================== -->
 <section class="sheet contact" id="contact" data-sheet="05">
   <header class="sh rv"><span class="sh-n">05</span><h2>Contact</h2><span class="sh-m">OPEN FOR WORK</span></header>
-  <a class="mail rv" href="mailto:yousufbinshahin1@gmail.com"><span class="m-a">Let’s build</span><span class="m-b">something<em>.</em></span><span class="m-c">yousufbinshahin1@gmail.com <i>→</i></span></a>
+  <a class="mail rv" href="#cform"><span class="m-a">Let’s build</span><span class="m-b">something<em>.</em></span><span class="m-c">Send me a message <i>↓</i></span></a>
   <div class="links rv">
-    <a class="btn solid" href="mailto:yousufbinshahin1@gmail.com">Email me <i>→</i></a>
     <a class="btn" href="https://github.com/Yousufshishir" target="_blank" rel="noopener">GitHub <i>↗</i></a>
   </div>
 
   <div class="c-grid">
-    <form class="cform rv" id="cform" novalidate data-to="yousufbinshahin1@gmail.com">
-      <h3 class="c-bar"><span></span>Send a message</h3>
+    <form class="cform rv" id="cform" novalidate>
+      <h3 class="c-bar"><span></span>Send a message<em class="c-opt">anonymous is fine</em></h3>
       <div class="c-body">
-        <label class="fld"><span>Name</span><input name="name" type="text" maxlength="80" autocomplete="name" required></label>
-        <label class="fld"><span>Your email</span><input name="email" type="email" maxlength="120" autocomplete="email" required></label>
-        <label class="fld"><span>Message</span><textarea name="message" rows="5" maxlength="1500" required></textarea></label>
+        <label class="fld msg"><span>Message <b id="cCount">0/1500</b></span><textarea name="message" rows="4" maxlength="1500" required></textarea><i class="c-meter"><u id="cMeter"></u></i></label>
+        <div class="c-two">
+          <label class="fld"><span>Name <small>optional</small></span><input name="name" type="text" maxlength="80" autocomplete="name"></label>
+          <label class="fld"><span>Email <small>optional</small></span><input name="email" type="email" maxlength="120" autocomplete="email"></label>
+        </div>
         <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="c-act">
-          <button class="btn solid" type="submit" id="cSend">Send message <i>→</i></button>
-          <button class="c-alt" type="button" id="cMailApp">or open in mail app</button>
+          <button class="btn solid" type="submit" id="cSend">Send <i>→</i></button>
+          <div class="tx" aria-hidden="true"><i class="tx-l"></i><i class="tx-p"></i><span class="tx-b">INBOX</span></div>
+          <button class="c-alt" type="button" id="cMailApp">mail app</button>
         </div>
         <p class="c-stat" id="cStat" role="status" aria-live="polite"></p>
       </div>
@@ -344,7 +346,7 @@ window.addEventListener('DOMContentLoaded',function(){
           <button type="button" role="radio" aria-checked="false" aria-label="5 stars" data-v="5"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.8 5.9 21.2l1.4-6.8L2.2 9.7l6.9-.8z"/></svg></button>
         </div>
         <p class="r-hint" id="rHint">Tap a star. One rating per visitor; you can change it later.</p>
-        <div class="r-vis"><span>UNIQUE VISITORS</span><b id="rVis">—</b></div>
+        <div class="r-vis"><span><i class="live"></i>TOTAL VISITORS</span><b id="rVis">—</b></div>
       </div>
     </div>
   </div>
