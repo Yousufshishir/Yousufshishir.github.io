@@ -1,7 +1,8 @@
-// Contact: anonymous message form. Delivered to the owner's inbox through FormSubmit (unlimited),
-// with Web3Forms as an automatic backup if FormSubmit fails.
+// Contact: anonymous message form. Delivered to the owner's inbox through splitforms,
+// with Web3Forms as an automatic backup if splitforms fails.
 // plus a "Mail me" button. The address is assembled here, not written in the page markup.
 const TO = atob('eW91c3VmYmluc2hhaGluMUBnbWFpbC5jb20=');   // used only by the "Mail me" button
+const SPLIT_KEY = '51b3cc53fe7a49d8a17e97df170e189f';      // splitforms access key (public by design)
 const KEY = 'f9fa8355-6e45-4d39-9e69-13fd904e371c';        // Web3Forms access key (public by design; messages go to the owner's inbox)
 
 // ---------- typing reaction: oscilloscope trace + glyph packets flying to the INBOX ----------
@@ -142,12 +143,12 @@ export function initContact() {
     };
     try {
       try {
-        // 1) FormSubmit: free and unlimited
-        await post(`https://formsubmit.co/ajax/${encodeURIComponent(TO)}`,
-          { message, _subject: 'Anonymous message from your portfolio', _template: 'table', _captcha: 'false' }, 12000);
+        // 1) splitforms: 500 free per month, messages are also kept in its dashboard
+        await post('https://splitforms.com/api/submit',
+          { access_key: SPLIT_KEY, subject: 'Anonymous message from your portfolio', name: 'Portfolio visitor', message, botcheck: '' }, 12000);
       } catch (e1) {
         // 2) Web3Forms as the backup (250 per month)
-        console.warn('[contact] FormSubmit failed, using Web3Forms:', e1);
+        console.warn('[contact] splitforms failed, using Web3Forms:', e1);
         await post('https://api.web3forms.com/submit',
           { access_key: KEY, subject: 'Anonymous message from your portfolio', from_name: 'Portfolio visitor', message }, 15000);
       }
