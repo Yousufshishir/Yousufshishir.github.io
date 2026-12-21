@@ -3,6 +3,87 @@
 const TO = atob('eW91c3VmYmluc2hhaGluMUBnbWFpbC5jb20=');   // used only by the "Mail me" button
 const KEY = 'f9fa8355-6e45-4d39-9e69-13fd904e371c';        // Web3Forms access key (public by design; messages go to the owner's inbox)
 
+// ---------- typing reaction: oscilloscope trace + glyph packets flying to the INBOX ----------
+function typingFx(form) {
+  const ta = form.message, tx = form.querySelector('.tx'), box = form.querySelector('.tx-b');
+  const cv = document.getElementById('scope'), fld = form.querySelector('.fld.msg');
+  const dot = document.querySelector('.mail em');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ACC = '#f2561d', INK = '#1b2026', MUTE = 'rgba(27,32,38,.35)';
+
+  // --- scope (canvas) ---
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, buf = [], col = [], energy = 0, sign = 1, mode = 0, raf = 0, visible = true, idle = 0;
+  const draw = (t = 0) => {
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = '500 9px "IBM Plex Mono", monospace'; ctx.fillStyle = MUTE; ctx.fillText('SIGNAL', 8, 12);
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(27,32,38,.16)'; ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+    ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
+    for (let i = 1; i < buf.length; i++) {
+      ctx.strokeStyle = col[i] ? INK : ACC;
+      ctx.beginPath(); ctx.moveTo((i - 1) * 2, H / 2 - buf[i - 1] * (H / 2 - 4)); ctx.lineTo(i * 2, H / 2 - buf[i] * (H / 2 - 4)); ctx.stroke();
+    }
+    const y = H / 2 - (buf[buf.length - 1] || 0) * (H / 2 - 4);                       // the "head" of the trace
+    ctx.fillStyle = mode ? INK : ACC; ctx.beginPath(); ctx.arc(Math.min(W - 3, (buf.length - 1) * 2), y, 2.6 + Math.min(energy, 1.5) * 1.6, 0, 6.3); ctx.fill();
+  };
+  const size = () => {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buf = new Array(Math.ceil(W / 2) + 1).fill(0); col = new Array(buf.length).fill(0); draw();
+  };
+  const step = (t) => {
+    raf = 0;
+    energy *= 0.9;
+    const wob = Math.sin(t / 34) * energy * 0.9 * sign + (Math.random() - 0.5) * (0.05 + energy * 0.25);
+    buf.push(Math.max(-1, Math.min(1, wob))); col.push(mode); buf.shift(); col.shift(); draw(t);
+    idle = energy < 0.02 ? idle + 1 : 0;
+    if (idle < buf.length && visible) raf = requestAnimationFrame(step);
+  };
+  const kick = () => { idle = 0; if (!raf && visible && !reduce) raf = requestAnimationFrame(step); };
+  new ResizeObserver(size).observe(cv); size();
+  new IntersectionObserver((e) => { visible = e[0].isIntersecting; if (visible && energy > 0.02) kick(); }).observe(cv);
+
+  // --- glyph packets travelling along the dashed line to the INBOX ---
+  let live = 0, lastTick = 0;
+  const bump = () => {
+    const n = performance.now(); if (!box || n - lastTick < 90) return; lastTick = n;
+    box.classList.remove('tick'); void box.offsetWidth; box.classList.add('tick');
+  };
+  const packet = (ch, del) => {
+    if (reduce || live > 16 || !tx) return;
+    const reach = tx.clientWidth - (box && box.offsetParent ? box.offsetWidth + 14 : 10);
+    if (reach < 24) return;
+    const el = document.createElement('i'); el.className = 'kp' + (del ? ' del' : '');
+    el.textContent = del ? '×' : (ch === ' ' ? '·' : ch === '\n' ? '↵' : ch || '•'); tx.appendChild(el); live++;
+    const a = del ? [{ transform: `translate(${reach}px,-50%) scale(.6)`, opacity: .15 }, { transform: 'translate(0,-50%) scale(1.1)', opacity: 1 }]
+                  : [{ transform: 'translate(0,-50%) scale(1.15)', opacity: 1 }, { transform: `translate(${reach}px,-50%) scale(.55)`, opacity: .2 }];
+    el.animate(a, { duration: 420 + Math.random() * 180, easing: 'cubic-bezier(.3,.7,.3,1)' }).onfinish = () => { el.remove(); live--; if (!del) bump(); };
+  };
+
+  // --- small global reactions ---
+  let hitT = 0;
+  const hit = () => {
+    fld.classList.add('hit'); clearTimeout(hitT); hitT = setTimeout(() => fld.classList.remove('hit'), 120);
+    if (dot) { dot.classList.remove('beat'); void dot.offsetWidth; dot.classList.add('beat'); }
+  };
+
+  ta.addEventListener('input', (e) => {
+    const type = e.inputType || '', del = type.startsWith('delete');
+    sign = del ? -1 : 1; mode = del ? 1 : 0; energy = Math.min(1.7, energy + (del ? 0.7 : 1)); kick(); hit();
+    if (type === 'insertFromPaste' || type === 'insertFromDrop') {
+      [...ta.value.slice(-8)].forEach((c, i) => setTimeout(() => packet(c, false), i * 45));
+    } else packet(e.data, del);
+  });
+
+  return {
+    burst(text) {                       // on send: the whole message streams out
+      sign = 1; mode = 0; energy = 1.7; kick(); hit();
+      [...text.replace(/\s+/g, ' ').slice(0, 14)].forEach((c, i) => setTimeout(() => packet(c, false), i * 55));
+    },
+  };
+}
+
 export function initContact() {
   const mailMe = document.getElementById('mailMe');
   if (mailMe) mailMe.addEventListener('click', () => {
@@ -18,6 +99,7 @@ export function initContact() {
   const stat = document.getElementById('cStat');
   const send = document.getElementById('cSend');
   const count = document.getElementById('cCount'), meter = document.getElementById('cMeter');
+  const fx = typingFx(form);
   const say = (t, kind) => { stat.textContent = t; stat.dataset.k = kind || ''; };
 
   form.message.addEventListener('input', () => {
@@ -34,6 +116,7 @@ export function initContact() {
     try { if (Date.now() - (+localStorage.getItem('ys_sent') || 0) < 30000) return say('Please wait a few seconds before sending another message.', 'err'); } catch (_) {}
 
     send.disabled = true; form.classList.add('sending'); say('Sending…');
+    fx.burst(message);
     form.reset(); count.textContent = '0/1500'; meter.style.transform = ''; form.classList.remove('typing');   // box clears right away
     const t0 = Date.now();
     const ctl = new AbortController();
