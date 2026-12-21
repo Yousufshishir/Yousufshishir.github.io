@@ -243,6 +243,9 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
   $$('.pf-stack, .pf-dim').forEach((el) => ioIn.observe(el));
 }
 
+// ---------- extra motion layer ----------
+import('./fx.js?v=1').then((m) => m.initFx()).catch((e) => console.error('fx failed', e));
+
 // ---------- contact form + visitors/rating ----------
 import('./contact.js?v=15').then((m) => m.initContact()).catch((e) => console.error('contact failed', e));
-import('./feedback.js?v=13').then((m) => m.initFeedback({ reduce })).catch((e) => { console.error('feedback failed', e); root.classList.add('no-fb'); });
+import('./feedback.js?v=14').then((m) => m.initFeedback({ reduce })).catch((e) => { console.error('feedback failed', e); root.classList.add('no-fb'); });
