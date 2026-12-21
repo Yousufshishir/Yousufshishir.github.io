@@ -271,6 +271,9 @@ if (!reduce) {
   addEventListener('pointerdown', (e) => { rings.push({ x: e.clientX, y: e.clientY, t: performance.now(), a: Math.random() * 6.28 }); if (!run) run = requestAnimationFrame(draw); }, { passive: true });
 }
 
+// ---------- name letter animation ----------
+import('./names.js?v=3').then((m) => m.initNames()).catch((e) => console.error('names failed', e));
+
 // ---------- contact form + visitors/rating ----------
 import('./contact.js?v=15').then((m) => m.initContact()).catch((e) => console.error('contact failed', e));
 import('./feedback.js?v=14').then((m) => m.initFeedback({ reduce })).catch((e) => { console.error('feedback failed', e); root.classList.add('no-fb'); });
