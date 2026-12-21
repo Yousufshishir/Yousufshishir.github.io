@@ -1,16 +1,16 @@
-// Light letter animation for the names (brand, nav links, section titles).
+// Light letter animation for the names: brand, nav links, hero name, section titles,
+// project names, release names, profile headline and the contact headline.
 // Pure addition: it only wraps letters of existing text; the text itself never changes.
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 export function initNames() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const hosts = [];
   const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
-  const hosts = [];
 
-  const split = (el, kind) => {
-    if (el.dataset.nl) return; el.dataset.nl = kind;
-    const full = el.textContent.replace(/\s+/g, ' ').trim();
+  // wrap every character of the direct text nodes of el; returns how many letters were made
+  const wrapLetters = (el) => {
     let k = 0;
     [...el.childNodes].forEach((nd) => {
       if (nd.nodeType !== 3 || !nd.textContent.trim()) return;
@@ -24,54 +24,80 @@ export function initNames() {
       });
       nd.replaceWith(frag);
     });
+    return k;
+  };
+  const split = (el, kind) => {
+    if (el.dataset.nl) return; el.dataset.nl = kind;
+    const full = el.textContent.replace(/\s+/g, ' ').trim();
+    el._n = wrapLetters(el);
     const sr = document.createElement('span'); sr.className = 'nl-sr'; sr.textContent = full; el.prepend(sr);
-    el._n = k; hosts.push(el);
+    hosts.push(el);
   };
 
-  // pointer "wave": letters near the cursor lift a little
+  // smooth pointer wave: letters close to the cursor rise a little, only the nearest one or two turn orange
   const wave = (el) => {
-    const ls = $$('.nl', el);
+    if (!fine || el._w) return; el._w = 1;
+    const ls = $$('.nl, .ch', el);
     el.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
       ls.forEach((l) => {
-        const r = l.getBoundingClientRect(), d = Math.hypot(e.clientX - (r.left + r.width / 2), (e.clientY - (r.top + r.height / 2)) * 0.5);
-        const k = Math.max(0, 1 - d / 110);
-        l.style.transform = k > 0.02 ? `translateY(${(-k * 9).toFixed(1)}%)` : '';
-        l.style.color = k > 0.45 ? 'var(--acc)' : '';
+        const r = l.getBoundingClientRect(), R = Math.max(54, r.height * 1.25);
+        const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+        const k = Math.max(0, 1 - d / R), s = k * k * (3 - 2 * k);
+        l.style.translate = s > 0.03 ? `0 ${(-s * 7).toFixed(2)}%` : '';
+        l.style.color = k > 0.62 ? 'var(--acc)' : '';
       });
     });
-    el.addEventListener('pointerleave', () => ls.forEach((l) => { l.style.transform = ''; l.style.color = ''; }));
+    el.addEventListener('pointerleave', () => ls.forEach((l) => { l.style.translate = ''; l.style.color = ''; }));
   };
 
-  const brand = $('.brand-t'), navA = $$('.nav-links a:not(.nav-cv)'), heads = $$('.sh h2');
+  const brand = $('.brand-t'), navA = $$('.nav-links a:not(.nav-cv)');
+  const decoded = $$('.sh h2, .pj-title');           // these already decode themselves on entry (main.js)
+  const plain = $$('.rel h3, .mail .m-a, .mail .m-b');
+  const hero = $('h1.name'), pf = $('.pf-head');
   [brand, ...navA].filter(Boolean).forEach((e) => split(e, 'ui'));
+  plain.forEach((e) => split(e, 'big'));
+  if (pf) {                                          // profile headline is already split into words: add letters inside them
+    $$('.w i', pf).forEach(wrapLetters);
+    pf.dataset.nl = 'big'; pf.classList.add('nl-in', 'nl-done'); hosts.push(pf);
+  }
   document.documentElement.classList.add('names-on');
-  if (fine) hosts.forEach(wave);
+  hosts.forEach(wave); if (hero) wave(hero);
 
-  // section titles already decode themselves on entry (main.js), so they are split only after that has finished
+  // decoded titles: split only after their decode has finished
   const hio = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return; hio.unobserve(e.target);
-    setTimeout(() => { const h = e.target; split(h, 'big'); h.classList.add('nl-in', 'nl-done'); if (fine) wave(h); }, 1300);
+    setTimeout(() => { const h = e.target; split(h, 'big'); h.classList.add('nl-in', 'nl-done'); wave(h); }, 1300);
   }), { threshold: 0.6 });
-  heads.forEach((h) => hio.observe(h));
+  decoded.forEach((h) => hio.observe(h));
 
-  // big titles: letters rise in one after another when the title scrolls into view
+  // other big titles: letters rise in one after another when they scroll into view
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return; io.unobserve(e.target);
     e.target.classList.add('nl-in');
     setTimeout(() => e.target.classList.add('nl-done'), 400 + (e.target._n || 0) * 40 + 500);
   }), { threshold: 0.4 });
-  hosts.filter((h) => h.dataset.nl === 'big').forEach((h) => io.observe(h));
-  setTimeout(() => hosts.forEach((h) => h.dataset.nl === 'big' && !h.classList.contains('nl-in') && getComputedStyle(h).opacity === '0' && h.classList.add('nl-in', 'nl-done')), 6000);
+  plain.forEach((h) => io.observe(h));
+  setTimeout(() => plain.forEach((h) => !h.classList.contains('nl-in') && getComputedStyle(h).opacity === '0' && h.classList.add('nl-in', 'nl-done')), 6000);
 
   // brand + nav: one gentle wave after the page has loaded
   setTimeout(() => [brand, ...navA].filter(Boolean).forEach((e, n) => setTimeout(() => e.classList.add('nl-sweep'), n * 90)), 1500);
 
+  // hero name: ripple through its letters (they have their own hop-in animation)
+  const heroRipple = () => $$('.ch', hero).forEach((l, i) => setTimeout(() => { l.style.translate = '0 -9%'; l.style.color = 'var(--acc)'; setTimeout(() => { l.style.translate = ''; l.style.color = ''; }, 280); }, i * 60));
+
   // every few seconds a soft ripple runs through one title that is on screen
-  const vis = () => hosts.filter((h) => { const r = h.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && (h.dataset.nl === 'ui' || h.classList.contains('nl-done')); });
+  const inView = (h) => { const r = h.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
   const tick = () => {
-    if (!document.hidden) { const v = vis(); if (v.length) { const h = v[(Math.random() * v.length) | 0]; h.classList.remove('nl-sweep'); void h.offsetWidth; h.classList.add('nl-sweep'); } }
-    setTimeout(tick, 4500 + Math.random() * 3000);
+    if (!document.hidden) {
+      const v = hosts.filter((h) => inView(h) && (h.dataset.nl === 'ui' || h.classList.contains('nl-done')));
+      if (hero && inView(hero)) v.push(hero);
+      if (v.length) {
+        const h = v[(Math.random() * v.length) | 0];
+        if (h === hero) heroRipple(); else { h.classList.remove('nl-sweep'); void h.offsetWidth; h.classList.add('nl-sweep'); }
+      }
+    }
+    setTimeout(tick, 15000 + Math.random() * 9000);
   };
-  setTimeout(tick, 5000);
+  setTimeout(tick, 12000);
 }
