@@ -64,10 +64,16 @@ export function initNames() {
   document.documentElement.classList.add('names-on');
   hosts.forEach(wave); if (hero) wave(hero);
 
-  // decoded titles: split only after their decode has finished
+  // section and project titles: one span per letter (after the decode), each keeping its slice of the shine
+  const fit = (h) => $$('.nl', h).forEach((l) => { l.style.setProperty('--x', l.offsetLeft); l.style.setProperty('--w', h.offsetWidth); });
   const hio = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return; hio.unobserve(e.target);
-    setTimeout(() => { const h = e.target; split(h, 'big'); h.classList.add('nl-in', 'nl-done'); wave(h); }, 1300);
+    setTimeout(() => {
+      const h = e.target; h.setAttribute('aria-label', h.textContent.trim());
+      wrapLetters(h); h.classList.add('gl'); fit(h);
+      document.fonts.ready.then(() => fit(h));
+      new ResizeObserver(() => fit(h)).observe(h);
+    }, 1300);
   }), { threshold: 0.6 });
   decoded.forEach((h) => hio.observe(h));
 
