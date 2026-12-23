@@ -19,12 +19,12 @@ export function initOrbit({ stage, orbit, portrait, ringSvg, e1, e2, dot, capEl,
   let W = 0, H = 0, cw = 90, rx = 200, ry = 70, cx = 0, cy = 0;
   const size = () => {
     W = stage.clientWidth; H = stage.clientHeight;
-    const compact = W < 560;
-    cw = Math.max(56, Math.min(112, H * (compact ? 0.15 : 0.135)));
-    rx = W * 0.5 - cw * 0.5 - 4;
-    ry = Math.min(H * (compact ? 0.1 : 0.14), 140);
-    cx = W / 2; cy = H * (compact ? 0.6 : 0.65);
-    orbit.style.setProperty('--cw', cw + 'px');
+    const compact = innerWidth <= 980;
+    cw = compact ? Math.max(42, Math.min(84, W * 0.15)) : Math.max(56, Math.min(112, H * 0.135));
+    rx = W * 0.5 - cw * 0.5 - (innerWidth < 1280 ? 22 : 4);
+    ry = Math.min(H * (compact ? 0.09 : 0.12), 130);
+    cx = W / 2; cy = compact ? H - ry - cw * 1.2 - 14 : H * 0.59;
+    stage.style.setProperty('--cw', cw + 'px');
     ringSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     for (const [e, k] of [[e1, 1], [e2, 1.16]]) { e.setAttribute('cx', cx); e.setAttribute('cy', cy); e.setAttribute('rx', rx * (k === 1 ? 1 : 0.86)); e.setAttribute('ry', ry * (k === 1 ? 1 : 0.86)); }
   };

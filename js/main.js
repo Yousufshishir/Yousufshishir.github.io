@@ -258,13 +258,13 @@ if (!reduce) {
       const r = rings[k], p = (now - r.t) / 750;
       if (p >= 1) { rings.splice(k, 1); continue; }
       const rad = 6 + (1 - Math.pow(1 - p, 3)) * 64, al = 1 - p;
-      g.strokeStyle = `rgba(242,86,29,${al})`; g.lineWidth = 1.6; g.beginPath(); g.arc(r.x, r.y, rad, 0, 6.2832); g.stroke();
+      g.strokeStyle = `rgba(247,145,92,${al})`; g.lineWidth = 1.6; g.beginPath(); g.arc(r.x, r.y, rad, 0, 6.2832); g.stroke();
       g.lineWidth = 1.2;
       for (let n = 0; n < 8; n++) {
         const an = r.a + n * 0.7854 + p * 0.9, i1 = rad + 4, i2 = rad + 4 + 8 * (1 - p);
         g.beginPath(); g.moveTo(r.x + Math.cos(an) * i1, r.y + Math.sin(an) * i1); g.lineTo(r.x + Math.cos(an) * i2, r.y + Math.sin(an) * i2); g.stroke();
       }
-      g.strokeStyle = `rgba(242,86,29,${al * 0.5})`; g.beginPath(); g.arc(r.x, r.y, rad * 0.55, 0, 6.2832); g.stroke();
+      g.strokeStyle = `rgba(247,145,92,${al * 0.5})`; g.beginPath(); g.arc(r.x, r.y, rad * 0.55, 0, 6.2832); g.stroke();
     }
     if (rings.length) run = requestAnimationFrame(draw);
   }

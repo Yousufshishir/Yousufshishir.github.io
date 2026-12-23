@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
 
-const INK = 0x1b2026, ACC = 0xf2561d;
+const INK = 0x1b2026, ACC = 0xf7915c;
 const PARTS = ['mcu', 'dht', 'sr04', 'mq2', 'flame', 'oled', 'buzz', 'led'];
 const INFO = {
   mcu: ['01 · STM32F103C8T6', 'Blue Pill microcontroller. Reads every sensor, drives the outputs.'],
@@ -90,7 +90,7 @@ export function initBoard({ wrap, canvas, pinsEl, tipEl, legendEl, btnExplode, b
     g.strokeStyle = '#1b2026'; g.lineWidth = 3; g.strokeRect(14, 14, W - 28, H - 28);
     g.font = '500 17px "IBM Plex Mono", monospace'; g.fillStyle = 'rgba(27,32,38,.7)';
     g.fillText('BENCH 01 — SMART FIRE · SCALE 1:1', 34, H - 34);
-    g.setLineDash([8, 6]); g.lineWidth = 2; g.strokeStyle = 'rgba(242,86,29,.85)'; g.fillStyle = 'rgba(242,86,29,.95)';
+    g.setLineDash([8, 6]); g.lineWidth = 2; g.strokeStyle = 'rgba(247,145,92,.85)'; g.fillStyle = 'rgba(247,145,92,.95)';
     g.font = '600 18px "IBM Plex Mono", monospace';
     PARTS.forEach((id, i) => {
       const [x, z, w, d] = HOME[id]; const px = (x + SW / 2) * 100, pz = (z + SD / 2) * 100;
@@ -126,8 +126,8 @@ export function initBoard({ wrap, canvas, pinsEl, tipEl, legendEl, btnExplode, b
 
   // 02 DHT11
   { const g = new THREE.Group(); g.add(board(1.5, 2.0, 'DHT11', 21));
-    const top = canvasTex(128, 160, (c, W, H) => { c.fillStyle = '#f2561d'; c.fillRect(0, 0, W, H); c.fillStyle = 'rgba(0,0,0,.28)'; for (let y = 0; y < 8; y++) for (let x = 0; x < 6; x++) c.fillRect(14 + x * 18, 16 + y * 17, 9, 11); });
-    const om = mat(0xf2561d, { roughness: 0.6 });
+    const top = canvasTex(128, 160, (c, W, H) => { c.fillStyle = '#f7915c'; c.fillRect(0, 0, W, H); c.fillStyle = 'rgba(0,0,0,.28)'; for (let y = 0; y < 8; y++) for (let x = 0; x < 6; x++) c.fillRect(14 + x * 18, 16 + y * 17, 9, 11); });
+    const om = mat(0xf7915c, { roughness: 0.6 });
     const body = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.5, 1.45), [om, om, new THREE.MeshStandardMaterial({ map: top, roughness: 0.6 }), om, om, om]); body.position.set(0, 0.35, -0.1); g.add(body);
     g.add(pins(3, 0.25, 0, 0.88)); reg('dht', g); }
 
@@ -153,7 +153,9 @@ export function initBoard({ wrap, canvas, pinsEl, tipEl, legendEl, btnExplode, b
     const p = pins(4, 0.25, 0, -1.4); g.add(p); reg('flame', g); }
 
   // 06 OLED
-  const oledCanvas = document.createElement('canvas'); oledCanvas.width = 256; oledCanvas.height = 128;
+  const oledCanvas = document.createElement('canvas'); oledCanvas.width = 512; oledCanvas.height = 256;
+  // the same screen, shown large in a corner of the model so it can be read
+  oledCanvas.className = 'oled-zoom'; oledCanvas.setAttribute('aria-hidden', 'true'); wrap.append(oledCanvas);
   const oledTex = new THREE.CanvasTexture(oledCanvas); oledTex.colorSpace = THREE.SRGBColorSpace; oledTex.anisotropy = 8;
   { const g = new THREE.Group(); g.add(board(2.7, 2.8, 'SSD1306 · I2C', 61));
     g.add(box(2.3, 0.07, 1.35, mat(0x05070a, { roughness: 0.15, metalness: 0.3 }), 0, 0.135, -0.3));
@@ -188,7 +190,7 @@ export function initBoard({ wrap, canvas, pinsEl, tipEl, legendEl, btnExplode, b
 
   // flame prop (appears on simulate)
   const flameGrp = new THREE.Group();
-  { const outer = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.7, 20), new THREE.MeshBasicMaterial({ color: 0xf2561d, transparent: true, opacity: 0.9 }));
+  { const outer = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.7, 20), new THREE.MeshBasicMaterial({ color: 0xf7915c, transparent: true, opacity: 0.9 }));
     const inner = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.42, 16), new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0.95 })); inner.position.y = -0.08;
     flameGrp.add(outer, inner); flameGrp.position.set(0.9, 1.0, 1.9); flameGrp.visible = false; flameGrp.userData.outer = outer; world.add(flameGrp);
     const stick = cyl(0.07, 0.6, mat(0xe9e3d2, { roughness: 0.8 }), 0.9, 0.3, 1.9, 16); stick.castShadow = true; stick.visible = false; world.add(stick); flameGrp.userData.stick = stick; }
@@ -238,20 +240,36 @@ export function initBoard({ wrap, canvas, pinsEl, tipEl, legendEl, btnExplode, b
   // ----- OLED drawing -----
   let alert = false, tick = false, fontReady = false;
   document.fonts?.load('600 16px "IBM Plex Mono"').then(() => { fontReady = true; drawOled(); }).catch(() => {});
+  let temp = 29, hum = 64;                     // simulated readings, like a DHT11 would give
   function drawOled() {
     const c = oledCanvas.getContext('2d'); const bg = '#04060a', ink = '#dfeaf5';
-    c.fillStyle = bg; c.fillRect(0, 0, 256, 128); c.textBaseline = 'middle'; c.font = '600 15px "IBM Plex Mono", monospace';
-    const titleInv = alert ? tick : true;
-    c.fillStyle = titleInv ? ink : bg; c.fillRect(0, 0, 256, 24); c.strokeStyle = ink; c.lineWidth = 2; c.strokeRect(1, 1, 254, 22);
-    c.fillStyle = titleInv ? bg : ink; c.fillText(alert ? '!! ALERT !!' : 'SMART FIRE MONITOR', 10, 13);
-    const rows = [['TEMP/HUM', 'OK'], ['DISTANCE', 'OK'], ['GAS/SMOKE', 'OK'], ['FLAME', alert ? 'DETECTED' : 'OK']];
-    rows.forEach(([k, val], i) => {
-      const y = 44 + i * 21; const hot = alert && k === 'FLAME' && tick;
-      if (hot) { c.fillStyle = ink; c.fillRect(6, y - 10, 244, 20); }
-      c.fillStyle = hot ? bg : ink; c.textAlign = 'left'; c.fillText(k, 12, y); c.textAlign = 'right'; c.fillText(val, 244, y);
-    });
-    c.textAlign = 'left'; if (tick) { c.fillStyle = ink; c.fillRect(246, 118, 6, 6); }
+    const inv = alert && tick;                  // the whole screen flashes during an alert
+    const fg = inv ? bg : ink;
+    const text = (t, x, y, size, align = 'left', w = 600) => { c.font = `${w} ${size}px "IBM Plex Mono", monospace`; c.textAlign = align; c.fillText(t, x, y); };
+    c.setTransform(2, 0, 0, 2, 0, 0); c.textBaseline = 'middle';
+    c.fillStyle = inv ? ink : bg; c.fillRect(0, 0, 256, 128); c.fillStyle = fg;
+    if (alert) {
+      text('FIRE!', 128, 36, 52, 'center', 700);
+      text('FLAME DETECTED', 128, 73, 19, 'center', 700);
+      c.fillRect(8, 87, 240, 2);
+      text(`TEMP ${temp}\u00b0C`, 128, 108, 24, 'center', 700);
+    } else {
+      text('SMART FIRE MONITOR', 128, 11, 14, 'center');
+      c.fillRect(8, 22, 240, 2);
+      text(`${temp}\u00b0C`, 12, 58, 46, 'left', 700);
+      text('TEMP', 244, 44, 13, 'right'); text(`HUM ${hum}%`, 244, 70, 17, 'right');
+      c.fillRect(8, 88, 240, 2);
+      text('DIST OK  GAS OK  FLAME OK', 128, 108, 13, 'center');
+      if (tick) c.fillRect(246, 6, 5, 5);
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0);
     oledTex.needsUpdate = true;
+  }
+  // readings drift a little; with a flame they climb, then cool down again
+  function sense() {
+    if (alert) { temp = Math.min(68, temp + 4); hum = Math.max(31, hum - 4); }
+    else if (temp > 30) { temp = Math.max(30, temp - 3); hum = Math.min(63, hum + 3); }
+    else if (Math.random() < 0.12) { temp = temp === 29 ? 30 : 29; hum = temp === 29 ? 64 : 63; }
   }
   drawOled();
 
@@ -306,7 +324,7 @@ export function initBoard({ wrap, canvas, pinsEl, tipEl, legendEl, btnExplode, b
     // pulses
     WIRES.forEach((w) => { const sp = w.pulse.userData.sp * (alert && w === WIRES[7] ? 3.2 : 1); w.pulse.userData.u = (w.pulse.userData.u + dt * sp) % 1; w.pulse.position.copy(w.curve.getPointAt(w.pulse.userData.u)); w.pulse.scale.setScalar(alert && w === WIRES[7] ? 1.5 : 1); w.pulse.visible = e < 0.5; });
     // OLED refresh (500 ms)
-    blink += dt; if (blink >= 0.5) { blink -= 0.5; tick = !tick; drawOled(); }
+    blink += dt; if (blink >= 0.5) { blink -= 0.5; tick = !tick; sense(); drawOled(); }
     // LEDs
     const gOn = alert ? 0 : 1, rOn = alert ? (tick ? 1 : 0.2) : 0, k = Math.min(1, dt * 12);
     ledGreenMat.emissiveIntensity += ((0.12 + gOn * 0.95) - ledGreenMat.emissiveIntensity) * k;

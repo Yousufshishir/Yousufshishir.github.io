@@ -67,9 +67,11 @@ class Ring {
     };
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
-    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') this.hover = true; });
+        // pause only while the mouse is on a screen itself, so it can be read
+    el.addEventListener('pointerover', (e) => { this.hover = e.pointerType === 'mouse' && !!e.target.closest('.ri'); });
     el.addEventListener('pointerleave', () => { this.hover = false; });
-    el.addEventListener('focusin', () => { this.focus = true; });
+    // only keyboard focus pauses; tapping an arrow button must not stop the rotation
+    el.addEventListener('focusin', (e) => { this.focus = e.target.matches(':focus-visible'); });
     el.addEventListener('focusout', () => { this.focus = false; });
     el.querySelector('.prev').addEventListener('click', () => this.nudge(+1));
     el.querySelector('.next').addEventListener('click', () => this.nudge(-1));
@@ -78,6 +80,7 @@ class Ring {
       if (e.key === 'ArrowLeft') { this.nudge(+1); e.preventDefault(); }
     });
     el.addEventListener('dragstart', (e) => e.preventDefault());
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { this.stop(); this.start(); } });
   }
   nudge(dir) { this.target = Math.round(this.target / this.step) * this.step + dir * this.step; this.auto = 0; this.start(); }
   goTo(i) {
@@ -98,7 +101,7 @@ class Ring {
     }
     if (!reduce && !this.dragging && !this.hover && !this.focus) {
       this.auto += dt;
-      if (this.auto > 3400) { this.target -= this.step; this.auto = 0; }
+      if (this.auto > 2400) { this.target -= this.step; this.auto = 0; }
     }
     this.draw();
     this.raf = this.visible && !document.hidden ? requestAnimationFrame((x) => this.tick(x)) : 0;

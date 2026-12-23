@@ -3,7 +3,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
-const ACC = '242,86,29';
+const ACC = '247,145,92';
 
 export function initFx() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;

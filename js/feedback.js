@@ -100,7 +100,7 @@ export async function initFeedback({ reduce = false } = {}) {
   const skipCount = (() => { try { return localStorage.getItem('ys_nocount') === '1'; } catch (_) { return false; } })();
 
   const els = {
-    pfVis: $('#pfVis'), pfRate: $('#pfRate'), rAvg: $('#rAvg'), rN: $('#rN'),
+    rAvg: $('#rAvg'), rN: $('#rN'),
     rVis: $('#rVis'), stars: $('#stars'), hint: $('#rHint'),
   };
   if (!els.stars) { root.classList.add('no-fb'); return; }
@@ -141,7 +141,7 @@ export async function initFeedback({ reduce = false } = {}) {
   async function loadVisitors() {
     const s = await fs.getCountFromServer(fs.collection(db, 'devices'));
     const n = s.data().count;
-    countUp(els.pfVis, n, reduce); countUp(els.rVis, n, reduce);
+    countUp(els.rVis, n, reduce);
   }
 
   let mine = 0, locked = false;
@@ -159,11 +159,9 @@ export async function initFeedback({ reduce = false } = {}) {
     const { n, avg } = s.data();
     if (!n) {
       els.rAvg.textContent = '—'; els.rN.textContent = 'no ratings yet';
-      els.pfRate.innerHTML = '<a href="#contact">Be the first to rate ↓</a>';
     } else {
       const a = (Math.round(avg * 10) / 10).toFixed(1);
       tween(els.rAvg, +a); els.rN.textContent = `${fmt(n)} rating${n === 1 ? '' : 's'}`;
-      els.pfRate.textContent = `★ ${a} / 5 · ${fmt(n)} rating${n === 1 ? '' : 's'}`;
     }
   }
 

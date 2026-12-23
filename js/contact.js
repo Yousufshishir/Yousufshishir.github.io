@@ -11,7 +11,7 @@ function typingFx(form) {
   const cv = document.getElementById('scope'), fld = form.querySelector('.fld.msg');
   const sec = document.getElementById('contact'), opt = form.querySelector('.c-opt');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ACC = '#f2561d', INK = '#1b2026', MUTE = 'rgba(27,32,38,.35)';
+  const ACC = '#f7915c', INK = '#1b2026', MUTE = 'rgba(27,32,38,.35)';
 
   // --- scope (canvas) ---
   const ctx = cv.getContext('2d');
