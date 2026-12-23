@@ -1382,3 +1382,63 @@ html #streeteye .proj-media{position:relative;top:0}
 .demo-vid figcaption i{width:9px;height:9px;border-radius:50%;background:#e0342b;animation:dv-rec 1.4s ease-in-out infinite}
 @keyframes dv-rec{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.demo-vid figcaption i{animation:none}}
+
+/* ---- phones: the bottom margin is pinned to the screen edge on its own, so it stays put while the address bar shows or hides ---- */
+@media (max-width:980px){
+  html .frame{bottom:-140px}
+  html .frame::after{position:fixed;left:0;right:0;bottom:0;height:calc(var(--m) + 7px);transform:translateZ(0);
+    background:linear-gradient(var(--ink),var(--ink)) 50% 7px/calc(100% - 2 * var(--m)) 1px no-repeat,
+      repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 60px) var(--m) 0/calc(100% - 2 * var(--m)) 7px no-repeat,
+      linear-gradient(transparent 7px,var(--paper) 7px)}
+}
+
+/* ---- moving skill strips: small chips on a circuit line, then code tags ---- */
+html .tape,html .tape.alt{background:transparent;color:var(--ink);border-block:0;padding:13px 0}
+.tape::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,var(--acc),var(--acc2),var(--acc));opacity:.45}
+.tape::after{content:"";position:absolute;top:50%;left:-90px;width:90px;height:4px;margin-top:-2px;border-radius:4px;background:linear-gradient(90deg,transparent,var(--acc));animation:tape-pulse 3.2s linear infinite}
+.tape.alt::after{background:linear-gradient(90deg,var(--acc2),transparent);animation-direction:reverse}
+@keyframes tape-pulse{to{left:100%}}
+.tape .tape-in{position:relative;z-index:1;align-items:center}
+html .tape .tape-in span,html .tape.alt .tape-in span{position:relative;gap:7px;margin:0 11px;padding:7px 13px;border:1.5px solid var(--acc);border-radius:8px;background:var(--paper-3);font:600 13px/1.2 var(--head);letter-spacing:.06em;text-transform:none;animation:tape-glow 3s ease-in-out infinite}
+html .tape .tape-in span:nth-child(even){border-color:var(--acc2)}
+html .tape .tape-in span:nth-child(3n+2){animation-delay:1s}html .tape .tape-in span:nth-child(3n){animation-delay:2s}
+/* first strip: microchips with a status light */
+html .tape:not(.alt) .tape-in span::before{content:"";order:-1;width:7px;height:7px;border-radius:50%;background:var(--acc);animation:tape-led 1.2s steps(2,jump-none) infinite}
+html .tape:not(.alt) .tape-in span:nth-child(even)::before{background:var(--acc2);animation-delay:.6s}
+html .tape:not(.alt) .tape-in span::after{content:"";position:absolute;left:9px;right:9px;top:-6px;bottom:-6px;width:auto;height:auto;transform:none;pointer-events:none;background:repeating-linear-gradient(90deg,var(--ink-3) 0 2px,transparent 2px 8px) top/100% 4px no-repeat,repeating-linear-gradient(90deg,var(--ink-3) 0 2px,transparent 2px 8px) bottom/100% 4px no-repeat}
+/* second strip: code tags */
+html .tape.alt .tape-in span{border-radius:20px;background:var(--ink);color:var(--paper)}
+html .tape.alt .tape-in span::before,html .tape.alt .tape-in span::after{width:auto;height:auto;transform:none;background:none;font:700 13px/1 var(--f-m);color:var(--acc)}
+html .tape.alt .tape-in span::before{content:"<"}
+html .tape.alt .tape-in span::after{content:"/>";color:#5cc4d3}
+@keyframes tape-glow{0%,70%,100%{box-shadow:0 0 0 0 rgba(247,145,92,0)}82%{box-shadow:0 0 0 4px rgba(247,145,92,.28)}}
+@keyframes tape-led{50%{opacity:.2}}
+@media (max-width:640px){html .tape,html .tape.alt{padding:11px 0}html .tape .tape-in span,html .tape.alt .tape-in span{margin:0 8px;padding:6px 10px;font-size:11.5px}}
+@media (prefers-reduced-motion:reduce){.tape::after,html .tape .tape-in span,html .tape .tape-in span::before{animation:none!important}.tape::after{display:none}}
+
+/* ---- phone menu button: labelled and gently pulsing so it reads as a feature ---- */
+@media (max-width:980px){
+  html .burger{width:92px;height:40px;border:0;border-radius:22px;background:linear-gradient(100deg,#d9733c,var(--acc2),#d9733c) 0 0/220% 100%;cursor:pointer;animation:menu-flow 3.5s linear infinite,menu-pulse 2s ease-out infinite}
+  .burger::before{content:"MENU";position:absolute;left:15px;top:50%;translate:0 -50%;font:700 12px/1 var(--head);letter-spacing:.1em;color:#fff}
+  .burger[aria-expanded=true]::before{content:"CLOSE"}
+  html .burger i{left:auto;right:15px;width:17px;background:#fff;border-radius:2px}
+  html .burger i:first-child,html .burger i:last-child{background:#fff}
+  html .burger i:first-child{top:15px;animation:menu-line 1.6s ease-in-out infinite}
+  html .burger i:last-child{top:23px;animation:menu-line 1.6s ease-in-out .25s infinite}
+  html .burger[aria-expanded=true]{animation:menu-flow 3.5s linear infinite}
+  html .burger[aria-expanded=true] i{top:19px;right:12px;width:14px;animation:none}
+}
+@keyframes menu-flow{to{background-position:-220% 0}}
+@keyframes menu-pulse{0%{box-shadow:0 0 0 0 rgba(31,127,140,.45)}70%,100%{box-shadow:0 0 0 9px rgba(31,127,140,0)}}
+@keyframes menu-line{50%{width:10px}}
+@media (prefers-reduced-motion:reduce){html .burger,html .burger i{animation:none!important}}
+/* smaller menu button */
+@media (max-width:980px){
+  html .burger{width:72px;height:32px;border-radius:18px}
+  .burger::before{left:11px;font-size:10px;letter-spacing:.08em}
+  .burger[aria-expanded=true]::before{left:10px}
+  html .burger i{right:11px;width:13px}
+  html .burger i:first-child{top:12px}html .burger i:last-child{top:18px}
+  html .burger[aria-expanded=true] i:first-child,html .burger[aria-expanded=true] i:last-child{top:15px;right:9px;width:11px}
+}
+@keyframes menu-line{50%{width:8px}}
