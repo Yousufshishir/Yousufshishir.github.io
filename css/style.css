@@ -1442,3 +1442,15 @@ html .tape.alt .tape-in span::after{content:"/>";color:#5cc4d3}
   html .burger[aria-expanded=true] i:first-child,html .burger[aria-expanded=true] i:last-child{top:15px;right:9px;width:11px}
 }
 @keyframes menu-line{50%{width:8px}}
+
+/* ---- section and project titles: only the hovered letter grows, shine stays ---- */
+@property --p{syntax:'<number>';inherits:true;initial-value:1}
+@keyframes headp{0%{--p:1}55%,100%{--p:0}}
+html .sh h2.gl,html .proj .pj-title.gl{position:relative;background:none;animation:headp 6s ease-in-out infinite}
+html .gl .nl{position:relative;padding:.12em .16em;margin:-.12em -.16em;
+  background-image:linear-gradient(100deg,var(--ink) 34%,var(--acc) 46%,var(--acc2) 56%,var(--ink) 68%);
+  background-repeat:no-repeat;background-size:calc(var(--w) * 2.8px) 100%;
+  background-position:calc((var(--x) + var(--w) * 1.8 * var(--p)) * -1px) 0;
+  -webkit-background-clip:text;background-clip:text;transform-origin:50% 80%;transition:scale .25s var(--ease)}
+@media (hover:hover) and (pointer:fine){html .gl .nl:hover{scale:1.35;z-index:1}}
+@media (prefers-reduced-motion:reduce){html .gl{animation:none}}
