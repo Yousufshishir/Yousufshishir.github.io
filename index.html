@@ -207,7 +207,7 @@ window.addEventListener('DOMContentLoaded',function(){
     <ul class="feat rv"><li>Wallets (Cash, bKash, Nagad, Rocket, banks) and Khat budget envelopes that every expense draws from</li><li>Smart Bazar Studio: grocery lists with budget caps, an In-Store mode and import by pasting a text list</li><li>Debts to pay and to receive with instalments, plus savings goals with full deposit history</li><li>AI Bondhu: chat in Bangla, English or Banglish; every change waits for your confirmation</li><li>PIN and biometric lock, AES-256-GCM encrypted cloud sync</li><li>Monthly overview with a 0 to 100 discipline score, plus Zakat, EMI and cash-note calculators</li></ul>
     <dl class="spec rv"><div><dt>Platform</dt><dd>Android (min SDK 24, target 36)</dd></div><div><dt>Stack</dt><dd>Kotlin · Jetpack Compose · Material 3 · Room (SQLite)</dd></div><div><dt>Cloud</dt><dd>Firebase Auth + Firestore · Gemini API</dd></div><div><dt>Role</dt><dd>Solo project</dd></div></dl>
     <div class="btns rv">
-      <a class="btn solid" href="https://github.com/Yousufshishir/hisab-nikash/releases/download/v1.0.2/doinik.hishab.apk" rel="noopener">Download APK <i>↓</i></a>
+      <a class="btn solid" href="https://github.com/Yousufshishir/hisab-nikash/releases/latest/download/base.apk" rel="noopener">Download APK <i>↓</i></a>
       <a class="btn" href="https://github.com/Yousufshishir/hisab-nikash" target="_blank" rel="noopener">GitHub <i>↗</i></a>
     </div>
   </div>
@@ -287,11 +287,11 @@ window.addEventListener('DOMContentLoaded',function(){
   <a class="btn solid wide" href="https://github.com/Yousufshishir/City-Pulse/releases/download/v1.0.0/app-release.apk" rel="noopener">Download APK <i>↓</i></a>
   <a class="rel-repo" href="https://github.com/Yousufshishir/City-Pulse" target="_blank" rel="noopener">Source &amp; screenshots on GitHub ↗</a>
 </article><article class="rel rv" data-tilt>
-  <div class="rel-top"><span>ASM-02</span><span>RELEASE v1.0.2</span></div>
-  <img class="qr" src="assets/img/qr-dh.svg?v=103" alt="QR code that opens the Dainik Hisab APK download" width="148" height="148">
+  <div class="rel-top"><span>ASM-02</span><span data-latest="Yousufshishir/hisab-nikash">RELEASE v1.0.2</span></div>
+  <img class="qr" src="assets/img/qr-dh.svg?v=104" alt="QR code that opens the Dainik Hisab APK download" width="148" height="148">
   <h3>Dainik Hisab</h3>
-  <p class="rel-file">doinik.hishab.apk · Android</p>
-  <a class="btn solid wide" href="https://github.com/Yousufshishir/hisab-nikash/releases/download/v1.0.2/doinik.hishab.apk" rel="noopener">Download APK <i>↓</i></a>
+  <p class="rel-file">base.apk · Android</p>
+  <a class="btn solid wide" href="https://github.com/Yousufshishir/hisab-nikash/releases/latest/download/base.apk" rel="noopener">Download APK <i>↓</i></a>
   <a class="rel-repo" href="https://github.com/Yousufshishir/hisab-nikash" target="_blank" rel="noopener">Source &amp; screenshots on GitHub ↗</a>
 </article><article class="rel rv" data-tilt>
   <div class="rel-top"><span>ASM-03</span><span>RELEASE v1.0.0</span></div>
@@ -661,6 +661,15 @@ if (bio) {
 document.querySelectorAll('.demo-vid video').forEach((video) => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   new IntersectionObserver(([e]) => { if (e.isIntersecting) video.play().catch(() => {}); else video.pause(); }, { threshold: 0.45 }).observe(video);
+});
+</script>
+<script>
+// Show the newest GitHub release tag. If the request fails, the text already on the page stays.
+document.querySelectorAll('[data-latest]').forEach((el) => {
+  fetch('https://api.github.com/repos/' + el.dataset.latest + '/releases/latest')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => { if (d && d.tag_name) el.textContent = 'RELEASE ' + d.tag_name; })
+    .catch(() => {});
 });
 </script>
 <noscript><style>.boot{display:none}.rv{opacity:1!important;transform:none!important}</style></noscript>
